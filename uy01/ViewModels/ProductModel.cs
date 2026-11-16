@@ -2,9 +2,9 @@
 
 namespace uy01.ViewModels
 {
-    public class ProductModel
+    public class ProductModel:BaseModel
     {
-        public int Id { get; set; }
+  
 
 
 
@@ -23,9 +23,6 @@ namespace uy01.ViewModels
         [Required(ErrorMessage = "Fiyat Giriniz!")]
         public decimal Price { get; set; }
 
-
-        [Display(Name = "Aktif")]
-        public bool IsActive { get; set; }
 
         [Display(Name = "Kategori")]
         public int CategoryId { get; set; }

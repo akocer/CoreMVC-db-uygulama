@@ -1,7 +1,9 @@
 using System.Reflection;
 using AspNetCoreHero.ToastNotification;
 using AspNetCoreHero.ToastNotification.Extensions;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using uy01.Models;
 using uy01.Repositories;
 
@@ -14,6 +16,7 @@ builder.Services.AddScoped(typeof(GenericRepository<>));
 builder.Services.AddScoped<ProductRepository>();
 builder.Services.AddScoped<CategoryRepository>();
 builder.Services.AddScoped<TodoRepository>();
+builder.Services.AddScoped<UserRepository>();
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
@@ -27,6 +30,21 @@ builder.Services.AddNotyf(config =>
     config.IsDismissable = true;
     config.Position = NotyfPosition.BottomRight;
 });
+
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(opt =>
+    {
+        opt.Cookie.Name = "CookieAuthApp";
+        opt.ExpireTimeSpan = TimeSpan.FromDays(3);
+        opt.LoginPath = "/Home/Login";
+        opt.LogoutPath = "/Home/Logout";
+        opt.AccessDeniedPath = "/Home/AccessDenied";
+        opt.SlidingExpiration = false;
+    });
+
+
+builder.Services.AddSingleton<IFileProvider>(new PhysicalFileProvider(Directory.GetCurrentDirectory()));
 
 var app = builder.Build();
 

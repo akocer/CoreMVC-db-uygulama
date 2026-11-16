@@ -43,6 +43,8 @@ namespace uy01.Controllers
             
             
             var category = _mapper.Map<Category>(model);
+            category.Created = DateTime.Now;
+            category.Updated = DateTime.Now;
            await  _categoryRepository.AddAsync(category);
             _notify.Success("Kategori Eklendi.");
 
@@ -59,7 +61,10 @@ namespace uy01.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateAsync(CategoryModel model)
         {
-            var category = _mapper.Map<Category>(model);
+            var category =await  _categoryRepository.GetByIdAsync(model.Id);
+            category.Name = model.Name;
+            category.IsActive = model.IsActive;
+            category.Updated = DateTime.Now;
             await _categoryRepository.UpdateAsync(category);
             _notify.Success("Kategori Güncellendi.");
             return RedirectToAction("Index");
