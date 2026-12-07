@@ -2,8 +2,10 @@ using System.Reflection;
 using AspNetCoreHero.ToastNotification;
 using AspNetCoreHero.ToastNotification.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using uy01.Localisation;
 using uy01.Models;
 using uy01.Repositories;
 
@@ -16,7 +18,7 @@ builder.Services.AddScoped(typeof(GenericRepository<>));
 builder.Services.AddScoped<ProductRepository>();
 builder.Services.AddScoped<CategoryRepository>();
 builder.Services.AddScoped<TodoRepository>();
-builder.Services.AddScoped<UserRepository>();
+
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
@@ -32,16 +34,34 @@ builder.Services.AddNotyf(config =>
 });
 
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(opt =>
+builder.Services.AddIdentity<AppUser, AppRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+  
+    options.Password.RequireUppercase = true;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
+    options.Lockout.MaxFailedAccessAttempts = 3;
+
+
+})
+.AddDefaultTokenProviders()
+.AddErrorDescriber<ErrorDescription>()
+.AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.ConfigureApplicationCookie(opt =>
+{
+    var cookiBuilder = new CookieBuilder
     {
-        opt.Cookie.Name = "CookieAuthApp";
-        opt.ExpireTimeSpan = TimeSpan.FromDays(3);
-        opt.LoginPath = "/Home/Login";
-        opt.LogoutPath = "/Home/Logout";
-        opt.AccessDeniedPath = "/Home/AccessDenied";
-        opt.SlidingExpiration = false;
-    });
+        Name = "IdentyMvcCookie"
+    };
+    opt.LoginPath = new PathString("/Home/Login");
+    opt.LogoutPath = new PathString("/Home/Logout");
+    opt.AccessDeniedPath = new PathString("/Home/AccessDenied");
+    opt.Cookie = cookiBuilder;
+    opt.ExpireTimeSpan = TimeSpan.FromDays(15);
+    opt.SlidingExpiration = true;
+
+});
 
 
 builder.Services.AddSingleton<IFileProvider>(new PhysicalFileProvider(Directory.GetCurrentDirectory()));

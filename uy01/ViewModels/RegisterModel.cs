@@ -32,6 +32,6 @@ namespace uy01.ViewModels
 
 
         [Display(Name = "Fotoğraf")]
-        public IFormFile PhotoFile { get; set; }
+        public IFormFile? PhotoFile { get; set; }
     }
 }
